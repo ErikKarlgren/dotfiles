@@ -4,7 +4,14 @@ set -euo pipefail
 IMAGE_NAME="${PI_PODMAN_IMAGE:-pi-sandbox}"
 AGENT_MOUNT="${PI_PODMAN_AGENT_MOUNT:-$HOME/.pi/agent}"
 AGENT_TARGET="${PI_PODMAN_AGENT_TARGET:-/root/.pi/agent}"
-DOCKERFILE="${PI_PODMAN_DOCKERFILE:-$HOME/bin/Dockerfile.pi}"
+DOCKERFILE="${PI_PODMAN_DOCKERFILE:-$HOME/.local/bin/Dockerfile.pi}"
+
+export GIT_AUTHOR_NAME
+GIT_AUTHOR_NAME="$(git config user.name)" # [SC2155]
+export GIT_AUTHOR_EMAIL
+GIT_AUTHOR_EMAIL="$(git config user.email)" # [SC2155]
+export GIT_COMMITTER_NAME="$GIT_AUTHOR_NAME"
+export GIT_COMMITTER_EMAIL="$GIT_AUTHOR_EMAIL"
 
 rebuild=0
 if [[ "${1:-}" == "--rebuild" ]]; then
@@ -34,6 +41,10 @@ exec podman run --rm -it \
   -e CLICOLOR \
   -e CLICOLOR_FORCE \
   -e NO_COLOR \
+  -e GIT_AUTHOR_NAME \
+  -e GIT_AUTHOR_EMAIL \
+  -e GIT_COMMITTER_NAME \
+  -e GIT_COMMITTER_EMAIL \
   -v "$PWD:/workspace:Z" \
   -v "$AGENT_MOUNT:$AGENT_TARGET:Z" \
   "$IMAGE_NAME" \
